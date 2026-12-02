@@ -1,28 +1,4 @@
-﻿  Building Custom Rule C:/Users/gabum/Desktop/Pixel-VR/PixelVR Driver/CMakeLists.txt
-  main.cpp
-  hmd.cpp
-  controllers.cpp
-  driver_factory.cpp
-  pipe_handler.cpp
-  driverlog.cpp
-  psm_tracking_manager.cpp
-  video_encoder_factory.cpp
-  video_encoder_nvidia.cpp
-  video_encoder_amd.cpp
-  video_encoder_intel.cpp
-  d3d11_helper.cpp
-  direct_mode.cpp
-  sbs_composer.cpp
-  streaming_server.cpp
-  config_manager.cpp
-  alvr_pose_bridge.cpp
-  display_mode.cpp
-  video_encoder_mf.cpp
-  ffmpeg_video_encoder.cpp
-  Generating Code...
-  Compiling...
-  video_stream_pipeline.cpp
-  Generating Code...
+﻿  controllers.cpp
      Creating library C:/Users/gabum/Desktop/Pixel-VR/PixelVR Driver/Release/driver_pixelvr.lib and object C:/Users/gabum/Desktop/Pixel-VR/PixelVR Driver/Release/driver_pixelvr.exp
   driver_pixelvr.vcxproj -> C:\Users\gabum\Desktop\Pixel-VR\PixelVR Driver\pixelvr\bin\win64\driver_pixelvr.dll
   Copying PSMoveClient_CAPI runtime dependency							

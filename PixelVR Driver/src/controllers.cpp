@@ -29,7 +29,9 @@ namespace
 
         if (name == "vive" || name == "vivewand" || name == "vivewand1.5" || name == "htcvive")
             return "{pixelvr}/rendermodels/Vive Wand 1.5";
-        if (name == "oculuscv1" || name == "cv1") relativePath = std::string("Oculus/Oculus CV1/oculus_cv1_controller_") + side;
+        if (name == "playstationvr2sense" || name == "psvr2" || name == "psvr2sense") relativePath = std::string("Playstation VR2 Sense/playstation_vr2_sense_") + side;
+        else if (name == "steamframe" || name == "frame") relativePath = std::string("Steam/Steam Frame/frame_controller_") + side;
+        else if (name == "oculuscv1" || name == "cv1") relativePath = std::string("Oculus/Oculus CV1/oculus_cv1_controller_") + side;
         else if (name == "oculusrifts" || name == "rifts") relativePath = std::string("Oculus/Oculus Rift S/oculus_rifts_controller_") + side;
         else if (name == "oculusquest" || name == "quest") relativePath = std::string("Oculus/Oculus Quest/oculus_quest_controller_") + side;
         else if (name == "oculusquest2" || name == "quest2") relativePath = std::string("Oculus/Oculus Quest 2/oculus_quest2_controller_") + side;
@@ -42,6 +44,7 @@ namespace
         else if (name == "valveindex" || name == "index") relativePath = std::string("Steam/Valve Index Knu Ev 2.0/valve_controller_knu_ev2_0_") + side;
         else if (name == "valveindex1.0" || name == "index1.0") relativePath = std::string("Steam/Valve Index Knu 1.0/valve_controller_knu_1_0_") + side;
         else if (name == "valveindex1.3" || name == "index1.3") relativePath = std::string("Steam/Valve Index Knu Ev 1.3/valve_controller_knu_ev1_3_") + side;
+		else if (name == "playstationmove" || name == "psmove") return "{pixelvr}/rendermodels/psmove_controller";
         else relativePath = std::string("Oculus/Oculus Quest Plus/oculus_quest_plus_controller_") + side;
         return std::string("{pixelvr}/rendermodels/") + relativePath;
     }
@@ -153,7 +156,6 @@ void MyControllerDeviceDriver::LoadSettings()
     if (!m_bEnableHaptics) {
         m_fHapticAmplitude = 0.0f;
     }
-
 }
 
 vr::EVRInitError MyControllerDeviceDriver::Activate(uint32_t unObjectId) {

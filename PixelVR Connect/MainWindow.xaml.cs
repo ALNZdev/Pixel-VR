@@ -234,14 +234,14 @@ namespace PixelVR
 
                 currentSettings.DebugMode = chkDebugMode.IsChecked == true;
                 currentSettings.DirectMode = radioPcMonitor.IsChecked == true &&
-                    chkDirectMode.IsChecked == true;
+                chkDirectMode.IsChecked == true;
                 currentSettings.VerboseLogging = chkVerboseLogging.IsChecked == true;
                 currentSettings.EnableAsyncReprojection = chkAsyncReprojection.IsChecked == true;
                 currentSettings.VsyncEnabled = chkVsyncEnabled.IsChecked == true;
 
                 // Android mode settings
                 currentSettings.DisplayMode = radioAlvrBridge.IsChecked == true ? "alvr" :
-                    radioAndroidUsb.IsChecked == true ? "android" : "monitor";
+                radioAndroidUsb.IsChecked == true ? "android" : "monitor";
                 currentSettings.ComPort = usbcdcComboBox?.Text.Trim() ?? "";
                 currentSettings.StreamEnable = radioAndroidUsb.IsChecked == true;
                 currentSettings.StreamBindAll = false;
@@ -731,18 +731,18 @@ namespace PixelVR
             leftXSlider.Value = -0.2;
             leftYSlider.Value = 1.2;
             leftZSlider.Value = -0.4;
-            leftPitchSlider.Value = 27;
-            leftYawSlider.Value = 7;
-            leftRollSlider.Value = 10;
+            leftPitchSlider.Value = 0;
+            leftYawSlider.Value = 0;
+            leftRollSlider.Value = 0;
             leftStickX.Value = 0;
             leftStickY.Value = 0;
 
             rightXSlider.Value = 0.2;
             rightYSlider.Value = 1.2;
             rightZSlider.Value = -0.4;
-            rightPitchSlider.Value = 27;
-            rightYawSlider.Value = 7;
-            rightRollSlider.Value = 10;
+            rightPitchSlider.Value = 0;
+            rightYawSlider.Value = 0;
+            rightRollSlider.Value = 0;
             rightStickX.Value = 0;
             rightStickY.Value = 0;
 

@@ -1213,6 +1213,9 @@
                                         <ComboBoxItem Content="Valve Index"/>
                                         <ComboBoxItem Content="Valve Index 1.0"/>
                                         <ComboBoxItem Content="Valve Index 1.3"/>
+                                        <ComboBoxItem Content="PlayStation VR2 Sense"/>
+                                        <ComboBoxItem Content="PlayStation Move"/>
+                                        <ComboBoxItem Content="Steam Frame"/>
                                         <ComboBoxItem Content="HTC Vive"/>
                                     </ComboBox>
                                     <TextBlock Text="El modelo seleccionado se aplica al control izquierdo y derecho. Reinicia SteamVR para verlo." FontFamily="Segoe UI" FontSize="10" Foreground="#9EA3B8" TextWrapping="Wrap" Margin="0,0,0,12"/>
