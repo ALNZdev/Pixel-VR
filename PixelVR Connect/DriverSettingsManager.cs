@@ -17,6 +17,8 @@ namespace PixelVR
         public bool DebugMode { get; set; } = false;
         public bool DirectMode { get; set; } = false;
         public string DisplayMode { get; set; } = "monitor";
+        public string ComPort { get; set; } = "";
+        public string DriverMode { get; set; } = "driverNormal";
         public int EdidVid { get; set; } = 0;
         public int EdidPid { get; set; } = 0;
 
@@ -86,6 +88,7 @@ namespace PixelVR
         public float RightHapticAmplitude { get; set; } = 1.0f;
         public bool EnableLeftHaptics { get; set; } = true;
         public bool EnableRightHaptics { get; set; } = true;
+        public string ControllerRenderModel { get; set; } = "Oculus Quest Plus";
     }
 
     public class DriverSettingsManager
@@ -120,6 +123,9 @@ namespace PixelVR
                     settings.DebugMode = GetJsonBool(driverSection, "debugMode", false);
                     settings.DirectMode = GetJsonBool(driverSection, "directMode", false);
                     settings.DisplayMode = GetJsonString(driverSection, "displayMode", "monitor");
+                    settings.ComPort = GetJsonString(driverSection, "comPort", "");
+                    settings.DriverMode = GetJsonString(driverSection, "driverMode", "driverNormal");
+                    settings.ControllerRenderModel = GetJsonString(driverSection, "controllerRenderModel", "Oculus Quest Plus");
                     settings.EdidVid = GetJsonInt(driverSection, "edidVid", 0);
                     settings.EdidPid = GetJsonInt(driverSection, "edidPid", 0);
 
@@ -209,6 +215,9 @@ namespace PixelVR
                     { "debugMode", settings.DebugMode },
                     { "directMode", settings.DirectMode },
                     { "displayMode", settings.DisplayMode },
+                    { "comPort", settings.ComPort },
+                    { "driverMode", settings.DriverMode },
+                    { "controllerRenderModel", settings.ControllerRenderModel },
                     { "edidVid", settings.DirectMode ? settings.EdidVid : 0 },
                     { "edidPid", settings.DirectMode ? settings.EdidPid : 0 },
 

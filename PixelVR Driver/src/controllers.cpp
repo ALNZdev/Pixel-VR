@@ -3,11 +3,52 @@
 #include "vrmath.h"
 #include <mutex>
 #include <cmath>
+#include <algorithm>
+#include <cctype>
 #include "pipe_handler.h"
 #include "main.h"
 
 namespace
 {
+    std::string NormalizeRenderModelName(std::string name)
+    {
+        name.erase(std::remove_if(name.begin(), name.end(), [](unsigned char c) {
+            return std::isspace(c) || c == '-' || c == '_';
+        }), name.end());
+        std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+        return name;
+    }
+
+    std::string GetControllerRenderModelPath(const std::string& configuredName, bool leftHand)
+    {
+        const std::string name = NormalizeRenderModelName(configuredName);
+        const char* side = leftHand ? "left" : "right";
+        std::string relativePath;
+
+        if (name == "vive" || name == "vivewand" || name == "vivewand1.5" || name == "htcvive")
+            return "{pixelvr}/rendermodels/Vive Wand 1.5";
+        if (name == "playstationvr2sense" || name == "psvr2" || name == "psvr2sense") relativePath = std::string("Playstation VR2 Sense/playstation_vr2_sense_") + side;
+        else if (name == "steamframe" || name == "frame") relativePath = std::string("Steam/Steam Frame/frame_controller_") + side;
+        else if (name == "oculuscv1" || name == "cv1") relativePath = std::string("Oculus/Oculus CV1/oculus_cv1_controller_") + side;
+        else if (name == "oculusrifts" || name == "rifts") relativePath = std::string("Oculus/Oculus Rift S/oculus_rifts_controller_") + side;
+        else if (name == "oculusquest" || name == "quest") relativePath = std::string("Oculus/Oculus Quest/oculus_quest_controller_") + side;
+        else if (name == "oculusquest2" || name == "quest2") relativePath = std::string("Oculus/Oculus Quest 2/oculus_quest2_controller_") + side;
+        else if (name == "oculusquestpro" || name == "questpro") relativePath = std::string("Oculus/Oculus Quest Pro/oculus_quest_pro_controller_") + side;
+        else if (name == "oculusquestplus" || name == "questplus" || name.empty()) relativePath = std::string("Oculus/Oculus Quest Plus/oculus_quest_plus_controller_") + side;
+        else if (name == "pico4s") relativePath = std::string("Pico/Pico 4S/pico_4s_") + side + "controller";
+        else if (name == "piconeo2") relativePath = std::string("Pico/Pico Neo 2/pico_neo2_") + side + "controller";
+        else if (name == "piconeo3") relativePath = std::string("Pico/Pico Neo 3/pico_neo3_") + side + "controller";
+        else if (name == "picophoenix" || name == "picophoeinx") relativePath = std::string("Pico/Pico Phoeinx/pico_phoeinx_") + side + "controller";
+        else if (name == "valveindex" || name == "index") relativePath = std::string("Steam/Valve Index Knu Ev 2.0/valve_controller_knu_ev2_0_") + side;
+        else if (name == "valveindex1.0" || name == "index1.0") relativePath = std::string("Steam/Valve Index Knu 1.0/valve_controller_knu_1_0_") + side;
+        else if (name == "valveindex1.3" || name == "index1.3") relativePath = std::string("Steam/Valve Index Knu Ev 1.3/valve_controller_knu_ev1_3_") + side;
+		else if (name == "playstationmove" || name == "psmove") return "{pixelvr}/rendermodels/psmove_controller";
+        else relativePath = std::string("Oculus/Oculus Quest Plus/oculus_quest_plus_controller_") + side;
+        return std::string("{pixelvr}/rendermodels/") + relativePath;
+    }
+
     vr::DriverPose_t MakePositionAndPipeRotationPose(
         float x,
         float y,
@@ -16,7 +57,11 @@ namespace
         float qx,
         float qy,
         float qz,
-        bool tracked)
+        bool tracked,
+        double angularVelocityX = 0.0,
+        double angularVelocityY = 0.0,
+        double angularVelocityZ = 0.0,
+        double poseTimeOffset = 0.0)
     {
         vr::DriverPose_t pose{};
 
@@ -38,11 +83,11 @@ namespace
         pose.vecVelocity[1] = 0.0f;
         pose.vecVelocity[2] = 0.0f;
 
-        pose.vecAngularVelocity[0] = 0.0f;
-        pose.vecAngularVelocity[1] = 0.0f;
-        pose.vecAngularVelocity[2] = 0.0f;
+        pose.vecAngularVelocity[0] = angularVelocityX;
+        pose.vecAngularVelocity[1] = angularVelocityY;
+        pose.vecAngularVelocity[2] = angularVelocityZ;
 
-        pose.poseTimeOffset = 0.0;
+        pose.poseTimeOffset = poseTimeOffset;
 
         return pose;
     }
@@ -65,6 +110,17 @@ namespace
         qy /= length;
         qz /= length;
     }
+
+    void RotateVectorByQuaternion(float qw, float qx, float qy, float qz,
+        double& x, double& y, double& z)
+    {
+        const double tx = 2.0 * (qy * z - qz * y);
+        const double ty = 2.0 * (qz * x - qx * z);
+        const double tz = 2.0 * (qx * y - qy * x);
+        x += qw * tx + (qy * tz - qz * ty);
+        y += qw * ty + (qz * tx - qx * tz);
+        z += qw * tz + (qx * ty - qy * tx);
+    }
 }
 
 MyControllerDeviceDriver::MyControllerDeviceDriver(vr::ETrackedControllerRole role)
@@ -84,6 +140,10 @@ void MyControllerDeviceDriver::LoadSettings()
     if (m_settingsCheckIntervalMs <= 0) m_settingsCheckIntervalMs = 500;
 
     m_bEnablePSMTracking = vr::VRSettings()->GetBool("driver_pixelvr", "enablePSMTracking");
+
+    char renderModel[128] = {};
+    vr::VRSettings()->GetString("driver_pixelvr", "controllerRenderModel", renderModel, sizeof(renderModel));
+    m_sRenderModel = GetControllerRenderModelPath(renderModel, m_eRole == vr::TrackedControllerRole_LeftHand);
 
     const std::string section = (m_eRole == vr::TrackedControllerRole_LeftHand)
         ? "driver_pixelvr_left_controller"
@@ -107,10 +167,7 @@ vr::EVRInitError MyControllerDeviceDriver::Activate(uint32_t unObjectId) {
     vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_ModelNumber_String, m_sModelNumber.c_str());
     vr::VRProperties()->SetInt32Property(m_ulPropertyContainer, vr::Prop_ControllerRoleHint_Int32, m_eRole);
 
-    const char* renderModel = (m_eRole == vr::TrackedControllerRole_LeftHand)
-        ? "{pixelvr}/rendermodels/oculus_quest_plus_controller_left"
-        : "{pixelvr}/rendermodels/oculus_quest_plus_controller_right";
-    vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_RenderModelName_String, renderModel);
+    vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_RenderModelName_String, m_sRenderModel.c_str());
 
     const char* controllerType = (m_eRole == vr::TrackedControllerRole_LeftHand)
         ? "pixelvr_left" : "pixelvr_right";
@@ -198,23 +255,29 @@ vr::DriverPose_t MyControllerDeviceDriver::GetPose()
     // viaja en el paquete del pipe (lPos/rPos) en su lugar.
     float posX = 0.0f, posY = 0.0f, posZ = 0.0f;
     bool posTracked = false;
+    AllData remote{};
+    std::chrono::steady_clock::time_point receiptTime{};
+    {
+        std::lock_guard<std::mutex> lock(g_DataMutex);
+        remote = g_RemoteData;
+        receiptTime = g_RemoteDataReceiptTime;
+    }
 
     if (!m_bEnablePSMTracking)
     {
-        std::lock_guard<std::mutex> lock(g_DataMutex);
         if (m_eRole == vr::TrackedControllerRole_LeftHand)
         {
-            posX = g_RemoteData.lPosX;
-            posY = g_RemoteData.lPosY;
-            posZ = g_RemoteData.lPosZ;
-            posTracked = g_RemoteData.left_status;
+            posX = remote.lPosX;
+            posY = remote.lPosY;
+            posZ = remote.lPosZ;
+            posTracked = remote.left_status;
         }
         else
         {
-            posX = g_RemoteData.rPosX;
-            posY = g_RemoteData.rPosY;
-            posZ = g_RemoteData.rPosZ;
-            posTracked = g_RemoteData.right_status;
+            posX = remote.rPosX;
+            posY = remote.rPosY;
+            posZ = remote.rPosZ;
+            posTracked = remote.right_status;
         }
     }
     else
@@ -241,31 +304,43 @@ vr::DriverPose_t MyControllerDeviceDriver::GetPose()
     float qy = 0.0f;
     float qz = 0.0f;
 
+    double angularVelocityX, angularVelocityY, angularVelocityZ;
+    if (m_eRole == vr::TrackedControllerRole_LeftHand)
     {
-        std::lock_guard<std::mutex> lock(g_DataMutex);
-
-        if (m_eRole == vr::TrackedControllerRole_LeftHand)
-        {
-            qw = g_RemoteData.left_qw;
-            qx = g_RemoteData.left_qx;
-            qy = g_RemoteData.left_qy;
-            qz = g_RemoteData.left_qz;
-        }
-        else
-        {
-            qw = g_RemoteData.right_qw;
-            qx = g_RemoteData.right_qx;
-            qy = g_RemoteData.right_qy;
-            qz = g_RemoteData.right_qz;
-        }
+        qw = remote.left_qw; qx = remote.left_qx;
+        qy = remote.left_qy; qz = remote.left_qz;
+        angularVelocityX = remote.leftAngularVelocityX;
+        angularVelocityY = remote.leftAngularVelocityY;
+        angularVelocityZ = remote.leftAngularVelocityZ;
+    }
+    else
+    {
+        qw = remote.right_qw; qx = remote.right_qx;
+        qy = remote.right_qy; qz = remote.right_qz;
+        angularVelocityX = remote.rightAngularVelocityX;
+        angularVelocityY = remote.rightAngularVelocityY;
+        angularVelocityZ = remote.rightAngularVelocityZ;
     }
 
     NormalizeQuaternion(qw, qx, qy, qz);
+    RotateVectorByQuaternion(qw, qx, qy, qz,
+        angularVelocityX, angularVelocityY, angularVelocityZ);
+
+    double age = 0.0;
+    if (receiptTime != std::chrono::steady_clock::time_point{})
+    {
+        age = std::chrono::duration<double>(
+            std::chrono::steady_clock::now() - receiptTime).count();
+        if (!std::isfinite(age) || age < 0.0) age = 0.0;
+        if (age > 0.1) age = 0.1;
+    }
 
     return MakePositionAndPipeRotationPose(
         posX, posY, posZ,
         qw, qx, qy, qz,
-        posTracked
+        posTracked,
+        angularVelocityX, angularVelocityY, angularVelocityZ,
+        -age
     );
 }
 

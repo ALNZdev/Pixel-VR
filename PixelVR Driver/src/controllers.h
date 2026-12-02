@@ -69,6 +69,7 @@ private:
 
     std::string m_sSerialNumber;
     std::string m_sModelNumber;
+    std::string m_sRenderModel;
 
     std::array<vr::VRInputComponentHandle_t, MyComponent_MAX> m_inputHandles;
     std::atomic<bool> m_bActive;
