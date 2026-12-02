@@ -79,6 +79,14 @@ namespace PixelVR
             sliderLeftHaptic.Value = currentSettings.LeftHapticAmplitude;
             sliderRightHaptic.Value = currentSettings.RightHapticAmplitude;
 
+            var renderModelItem = cmbControllerRenderModel.Items
+                .OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(
+                    item.Content?.ToString(),
+                    currentSettings.ControllerRenderModel,
+                    StringComparison.OrdinalIgnoreCase));
+            cmbControllerRenderModel.SelectedItem = renderModelItem ?? cmbControllerRenderModel.Items[0];
+
             txtRenderWidth.Text = currentSettings.RenderWidth.ToString();
             txtRenderHeight.Text = currentSettings.RenderHeight.ToString();
             txtPsmTimeout.Text = currentSettings.PsmTrackingTimeout.ToString();
@@ -221,9 +229,12 @@ namespace PixelVR
 
                 currentSettings.EnableLeftHaptics = chkLeftHaptics.IsChecked == true;
                 currentSettings.EnableRightHaptics = chkRightHaptics.IsChecked == true;
+                currentSettings.ControllerRenderModel = (cmbControllerRenderModel.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                    ?? "Oculus Quest Plus";
 
                 currentSettings.DebugMode = chkDebugMode.IsChecked == true;
-                currentSettings.DirectMode = radioAlvrBridge.IsChecked == true ? false : chkDirectMode.IsChecked == true;
+                currentSettings.DirectMode = radioPcMonitor.IsChecked == true &&
+                    chkDirectMode.IsChecked == true;
                 currentSettings.VerboseLogging = chkVerboseLogging.IsChecked == true;
                 currentSettings.EnableAsyncReprojection = chkAsyncReprojection.IsChecked == true;
                 currentSettings.VsyncEnabled = chkVsyncEnabled.IsChecked == true;
@@ -320,6 +331,10 @@ namespace PixelVR
             txtStreamWidth.IsEnabled = androidMode;
             txtStreamHeight.IsEnabled = androidMode;
             cmbAndroidCodec.IsEnabled = androidMode;
+
+            // SteamVR's physical-display Direct Mode applies only to PC Monitor.
+            if (chkDirectMode != null)
+                chkDirectMode.IsEnabled = radioPcMonitor.IsChecked == true;
 
             if (btnScanAndroidDevices != null)
                 btnScanAndroidDevices.IsEnabled = androidMode;
@@ -1160,13 +1175,16 @@ namespace PixelVR
             {
                 if (!monitorIds.IsValid)
                 {
-                    MessageBox.Show(
+                    var fallback = MessageBox.Show(
                         "No se pudo obtener un VID/PID válido para la pantalla seleccionada.\n\n" +
                         "El modo directo requiere un monitor físico correctamente identificado. " +
-                        "Se utilizará modo ventana.",
+                        "¿Quieres continuar en modo ventana?",
                         "Direct Mode no disponible",
-                        MessageBoxButton.OK,
+                        MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
+
+                    if (fallback != MessageBoxResult.Yes)
+                        return false;
 
                     useDirectMode = false;
                 }

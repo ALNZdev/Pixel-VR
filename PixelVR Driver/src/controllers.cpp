@@ -3,11 +3,49 @@
 #include "vrmath.h"
 #include <mutex>
 #include <cmath>
+#include <algorithm>
+#include <cctype>
 #include "pipe_handler.h"
 #include "main.h"
 
 namespace
 {
+    std::string NormalizeRenderModelName(std::string name)
+    {
+        name.erase(std::remove_if(name.begin(), name.end(), [](unsigned char c) {
+            return std::isspace(c) || c == '-' || c == '_';
+        }), name.end());
+        std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+        return name;
+    }
+
+    std::string GetControllerRenderModelPath(const std::string& configuredName, bool leftHand)
+    {
+        const std::string name = NormalizeRenderModelName(configuredName);
+        const char* side = leftHand ? "left" : "right";
+        std::string relativePath;
+
+        if (name == "vive" || name == "vivewand" || name == "vivewand1.5" || name == "htcvive")
+            return "{pixelvr}/rendermodels/Vive Wand 1.5";
+        if (name == "oculuscv1" || name == "cv1") relativePath = std::string("Oculus/Oculus CV1/oculus_cv1_controller_") + side;
+        else if (name == "oculusrifts" || name == "rifts") relativePath = std::string("Oculus/Oculus Rift S/oculus_rifts_controller_") + side;
+        else if (name == "oculusquest" || name == "quest") relativePath = std::string("Oculus/Oculus Quest/oculus_quest_controller_") + side;
+        else if (name == "oculusquest2" || name == "quest2") relativePath = std::string("Oculus/Oculus Quest 2/oculus_quest2_controller_") + side;
+        else if (name == "oculusquestpro" || name == "questpro") relativePath = std::string("Oculus/Oculus Quest Pro/oculus_quest_pro_controller_") + side;
+        else if (name == "oculusquestplus" || name == "questplus" || name.empty()) relativePath = std::string("Oculus/Oculus Quest Plus/oculus_quest_plus_controller_") + side;
+        else if (name == "pico4s") relativePath = std::string("Pico/Pico 4S/pico_4s_") + side + "controller";
+        else if (name == "piconeo2") relativePath = std::string("Pico/Pico Neo 2/pico_neo2_") + side + "controller";
+        else if (name == "piconeo3") relativePath = std::string("Pico/Pico Neo 3/pico_neo3_") + side + "controller";
+        else if (name == "picophoenix" || name == "picophoeinx") relativePath = std::string("Pico/Pico Phoeinx/pico_phoeinx_") + side + "controller";
+        else if (name == "valveindex" || name == "index") relativePath = std::string("Steam/Valve Index Knu Ev 2.0/valve_controller_knu_ev2_0_") + side;
+        else if (name == "valveindex1.0" || name == "index1.0") relativePath = std::string("Steam/Valve Index Knu 1.0/valve_controller_knu_1_0_") + side;
+        else if (name == "valveindex1.3" || name == "index1.3") relativePath = std::string("Steam/Valve Index Knu Ev 1.3/valve_controller_knu_ev1_3_") + side;
+        else relativePath = std::string("Oculus/Oculus Quest Plus/oculus_quest_plus_controller_") + side;
+        return std::string("{pixelvr}/rendermodels/") + relativePath;
+    }
+
     vr::DriverPose_t MakePositionAndPipeRotationPose(
         float x,
         float y,
@@ -100,6 +138,10 @@ void MyControllerDeviceDriver::LoadSettings()
 
     m_bEnablePSMTracking = vr::VRSettings()->GetBool("driver_pixelvr", "enablePSMTracking");
 
+    char renderModel[128] = {};
+    vr::VRSettings()->GetString("driver_pixelvr", "controllerRenderModel", renderModel, sizeof(renderModel));
+    m_sRenderModel = GetControllerRenderModelPath(renderModel, m_eRole == vr::TrackedControllerRole_LeftHand);
+
     const std::string section = (m_eRole == vr::TrackedControllerRole_LeftHand)
         ? "driver_pixelvr_left_controller"
         : "driver_pixelvr_right_controller";
@@ -111,6 +153,7 @@ void MyControllerDeviceDriver::LoadSettings()
     if (!m_bEnableHaptics) {
         m_fHapticAmplitude = 0.0f;
     }
+
 }
 
 vr::EVRInitError MyControllerDeviceDriver::Activate(uint32_t unObjectId) {
@@ -122,10 +165,7 @@ vr::EVRInitError MyControllerDeviceDriver::Activate(uint32_t unObjectId) {
     vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_ModelNumber_String, m_sModelNumber.c_str());
     vr::VRProperties()->SetInt32Property(m_ulPropertyContainer, vr::Prop_ControllerRoleHint_Int32, m_eRole);
 
-    const char* renderModel = (m_eRole == vr::TrackedControllerRole_LeftHand)
-        ? "{pixelvr}/rendermodels/oculus_quest_plus_controller_left"
-        : "{pixelvr}/rendermodels/oculus_quest_plus_controller_right";
-    vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_RenderModelName_String, renderModel);
+    vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_RenderModelName_String, m_sRenderModel.c_str());
 
     const char* controllerType = (m_eRole == vr::TrackedControllerRole_LeftHand)
         ? "pixelvr_left" : "pixelvr_right";

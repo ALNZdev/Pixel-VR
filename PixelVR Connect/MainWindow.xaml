@@ -1198,6 +1198,25 @@
                                         <Rectangle Height="1" Fill="#2A2E42" Width="16" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                     </StackPanel>
 
+                                    <TextBlock Text="Modelo 3D del par de controles" FontFamily="Segoe UI" FontSize="11" Foreground="#C8CEDD" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="cmbControllerRenderModel" Height="32" Margin="0,0,0,6" Style="{StaticResource DarkComboBox}">
+                                        <ComboBoxItem Content="Oculus Quest Plus"/>
+                                        <ComboBoxItem Content="Oculus Quest 2"/>
+                                        <ComboBoxItem Content="Oculus Quest Pro"/>
+                                        <ComboBoxItem Content="Oculus Quest"/>
+                                        <ComboBoxItem Content="Oculus CV1"/>
+                                        <ComboBoxItem Content="Oculus Rift S"/>
+                                        <ComboBoxItem Content="Pico 4S"/>
+                                        <ComboBoxItem Content="Pico Neo 2"/>
+                                        <ComboBoxItem Content="Pico Neo 3"/>
+                                        <ComboBoxItem Content="Pico Phoenix"/>
+                                        <ComboBoxItem Content="Valve Index"/>
+                                        <ComboBoxItem Content="Valve Index 1.0"/>
+                                        <ComboBoxItem Content="Valve Index 1.3"/>
+                                        <ComboBoxItem Content="HTC Vive"/>
+                                    </ComboBox>
+                                    <TextBlock Text="El modelo seleccionado se aplica al control izquierdo y derecho. Reinicia SteamVR para verlo." FontFamily="Segoe UI" FontSize="10" Foreground="#9EA3B8" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -1231,7 +1250,13 @@
                                     </StackPanel>
 
                                     <CheckBox x:Name="chkDebugMode" Content="Modo Debug" Foreground="#C8CEDD" Margin="0,4,0,0"/>
-                                    <CheckBox x:Name="chkDirectMode" Content="Modo Directo" Foreground="#C8CEDD" Margin="0,4,0,0"/>
+                                    <CheckBox x:Name="chkDirectMode" Content="SteamVR Direct Mode (monitor físico)" Foreground="#C8CEDD" Margin="0,4,0,0"/>
+                                    <TextBlock Text="Desmarcado: ventana en la pantalla elegida. Marcado: SteamVR toma control del monitor seleccionado; requiere EDID válido y reiniciar SteamVR para aplicar el cambio."
+                                        FontFamily="Segoe UI"
+                                        FontSize="10"
+                                        Foreground="#9EA3B8"
+                                        TextWrapping="Wrap"
+                                        Margin="20,2,0,8"/>
                                     <CheckBox x:Name="chkVerboseLogging" Content="Logging Detallado" Foreground="#C8CEDD" Margin="0,4,0,0"/>
                                     <CheckBox x:Name="chkAsyncReprojection" Content="Async Reprojection" Foreground="#C8CEDD" Margin="0,4,0,0" IsChecked="True"/>
                                     <CheckBox x:Name="chkVsyncEnabled" Content="VSync Habilitado" Foreground="#C8CEDD" Margin="0,4,0,0" IsChecked="True"/>

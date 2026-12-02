@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PixelVR Connect")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba9a137eb067ea639a34c80b989540c3ae07aef1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9448a73c584db895d76049f67a65731995a6a9ab")]
 [assembly: System.Reflection.AssemblyProductAttribute("PixelVR Connect")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PixelVR Connect")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

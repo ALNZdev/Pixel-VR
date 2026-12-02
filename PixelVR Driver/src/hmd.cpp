@@ -479,11 +479,16 @@ void MyHMDDeviceDriver::ApplyDisplayProperties()
     else if (m_bDirectMode)
     {
         /*
-         * DIRECT MODE: Visor como display real conectado a GPU
+         * STEAMVR DIRECT MODE: SteamVR toma control del display real
          * Precondiciones:
          * - EDID válido (VID/PID ≠ 0) ya validado en LoadSettings()
          * - Monitor físico real conectado a la GPU
-         * - El compositor puede usar el backbuffer directamente
+         *
+         * Esta ruta usa IVRDisplayComponent: SteamVR conserva el compositor
+         * y presenta al display seleccionado. No implementamos
+         * IVRDriverDirectModeComponent para monitores físicos; esa interfaz
+         * solo la usa la ruta Android, donde el driver recibe y compone las
+         * texturas por su cuenta.
          */
         vr::VRProperties()->SetBoolProperty(
             m_ulPropertyContainer,
@@ -493,7 +498,12 @@ void MyHMDDeviceDriver::ApplyDisplayProperties()
         vr::VRProperties()->SetBoolProperty(
             m_ulPropertyContainer,
             vr::Prop_HasDriverDirectModeComponent_Bool,
-            true);
+            false);
+
+        vr::VRProperties()->SetBoolProperty(
+            m_ulPropertyContainer,
+            vr::Prop_DriverDirectModeSendsVsyncEvents_Bool,
+            false);
 
         vr::VRProperties()->SetInt32Property(
             m_ulPropertyContainer,
@@ -506,7 +516,7 @@ void MyHMDDeviceDriver::ApplyDisplayProperties()
             m_nEdidPid);
 
         DriverLog(
-            "[HMD] Display mode: DIRECT "
+            "[HMD] Display mode: SteamVR Direct Mode via IVRDisplayComponent "
             "VID=0x%04X PID=0x%04X",
             m_nEdidVid,
             m_nEdidPid);
