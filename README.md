@@ -441,8 +441,6 @@ Detalles detectados al analizar el código, útiles para documentar el estado re
 | `PixelVR Controllers`, `PixelVR HMD`, `PixelVR Receiver` | MIT — © 2026 Gabriel Montenegro Kubiza (cada carpeta incluye su `LICENSE`) |
 | `PixelVR Connect` | MIT — © 2026 Gabriel Montenegro Kubiza (`LICENSE.txt`) |
 | `PixelVR Driver` | BSD 3-Clause — © 2026 Gabriel Montenegro Kubiza (`LICENSE.txt`) |
-<<<<<<< HEAD
 | Librerías de terceros (OpenVR, PSMoveClient, AMF, FastIMU, FFmpeg, OpenXR) | Cada una conserva su propia licencia dentro de su carpeta |
-=======
 | Librerías de terceros (OpenVR, PSMoveClient, AMF, FastIMU, FFmpeg, OpenXR) | Cada una conserva su propia licencia dentro de su carpeta |
->>>>>>> bd3246eb4768b614201d35b211495ffcb31ddbd1
+

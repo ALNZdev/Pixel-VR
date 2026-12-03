@@ -587,6 +587,12 @@ vr::EVRInitError MyHMDDeviceDriver::Activate(uint32_t unObjectId)
      */
     LoadSettings();
 
+    // Associate PixelVR's tracked pose with the SteamVR standing/floor universe.
+    vr::VRProperties()->SetUint64Property(
+        m_ulPropertyContainer,
+        vr::Prop_CurrentUniverseId_Uint64,
+        kPixelVrTrackingUniverseId);
+
     vr::VRProperties()->SetStringProperty(
         m_ulPropertyContainer,
         vr::Prop_SerialNumber_String,

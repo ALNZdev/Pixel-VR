@@ -164,6 +164,11 @@ vr::EVRInitError MyControllerDeviceDriver::Activate(uint32_t unObjectId) {
 
     LoadSettings();
 
+    vr::VRProperties()->SetUint64Property(
+        m_ulPropertyContainer,
+        vr::Prop_CurrentUniverseId_Uint64,
+        kPixelVrTrackingUniverseId);
+
     vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_ModelNumber_String, m_sModelNumber.c_str());
     vr::VRProperties()->SetInt32Property(m_ulPropertyContainer, vr::Prop_ControllerRoleHint_Int32, m_eRole);
 

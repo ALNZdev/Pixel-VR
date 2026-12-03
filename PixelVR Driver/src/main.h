@@ -1,4 +1,9 @@
 #pragma once
+
+#include <cstdint>
+
+// Must match the active universe in SteamVR's chaperone_info.vrchap.
+static constexpr uint64_t kPixelVrTrackingUniverseId = 2;
 #include "psm_tracking_manager.h"
 #include <memory>
 #include "controllers.h"

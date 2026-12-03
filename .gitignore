@@ -2,3 +2,4 @@
 .vs/
 .vscode/
 /PixelVR Driver/lib/ffmpeg/
+PixelVR Driver/pixelvr/bin/win64/avfilter-12.dll
