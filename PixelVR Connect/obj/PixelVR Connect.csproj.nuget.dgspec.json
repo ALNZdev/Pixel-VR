@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\gabum\\Desktop\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj": {}
+    "C:\\Users\\gabum\\OneDrive\\Documents\\GitHub\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj": {}
   },
   "projects": {
-    "C:\\Users\\gabum\\Desktop\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj": {
+    "C:\\Users\\gabum\\OneDrive\\Documents\\GitHub\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabum\\Desktop\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj",
+        "projectUniqueName": "C:\\Users\\gabum\\OneDrive\\Documents\\GitHub\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj",
         "projectName": "PixelVR Connect",
-        "projectPath": "C:\\Users\\gabum\\Desktop\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj",
+        "projectPath": "C:\\Users\\gabum\\OneDrive\\Documents\\GitHub\\Pixel-VR\\PixelVR Connect\\PixelVR Connect.csproj",
         "packagesPath": "C:\\Users\\gabum\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabum\\Desktop\\Pixel-VR\\PixelVR Connect\\obj\\",
+        "outputPath": "C:\\Users\\gabum\\OneDrive\\Documents\\GitHub\\Pixel-VR\\PixelVR Connect\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "E:\\Visual Studio Community 2026\\SDKs\\NuGetPackages"
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
           "C:\\Users\\gabum\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -46,7 +46,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net10.0-windows": {
@@ -89,7 +89,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

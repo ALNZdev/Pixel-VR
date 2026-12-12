@@ -31,7 +31,7 @@ namespace PixelVR
         private DriverSettings? currentSettings;
 
         private bool uiReady = false;
-        private const string DriverSettingsPath = @"C:\Users\gabum\Desktop\Pixel-VR\PixelVR Driver\pixelvr\resources\settings\default.vrsettings";
+        private const string DriverSettingsPath = @"C:\Users\gabum\OneDrive\Documents\GitHub\Pixel-VR\PixelVR Driver\pixelvr\resources\settings\default.vrsettings";
 
         private static readonly SolidColorBrush NavAccentColor = new SolidColorBrush(Color.FromRgb(0x7C, 0x6A, 0xF7));
         private static readonly SolidColorBrush NavDimColor = new SolidColorBrush(Color.FromRgb(0x5C, 0x62, 0x80));
